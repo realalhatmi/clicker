@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚡ تحدي الضغطات - ألعاب الحاتمي</title>
+<style>
+html{background:#050d1c}
+*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#143a5a,#050d1c 70%) fixed;color:#eef6ff;padding:14px;user-select:none}
+main{max-width:760px;margin:auto}
+body.big main{max-width:1300px}
+h1{text-align:center;margin:8px 0 16px;font-size:24px}
+h2{font-size:17px;margin:20px 0 8px;color:#7dd3fc}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+button{cursor:pointer;border:0;padding:12px 16px;border-radius:12px;font-weight:700;font-size:15px;background:#1d3557;color:#fff}
+button.primary{background:#06b6d4;color:#022}
+button.danger{background:#b91c1c}
+button:disabled{opacity:.4;cursor:default}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #2b4a6f;background:#0b182c;color:#fff;font-size:16px}
+label{display:block;margin:10px 0 4px;color:#94a3b8}
+.status{text-align:center;margin:12px 0;font-size:19px;min-height:26px;font-weight:700}
+.room{text-align:center;font-size:34px;font-weight:800;color:#facc15;margin:0 0 10px}
+.qr{display:block;margin:10px auto;width:240px;max-width:80%;border-radius:12px;background:#fff}
+body.big .qr{width:34vh}
+.pw{font-size:22px;letter-spacing:4px;direction:ltr}
+.passrow{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ffffff10;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+button.on{outline:3px solid #facc15}
+footer{text-align:center;color:#64748b;margin-top:20px;font-size:13px}
+
+.teams{display:flex;gap:12px;margin:14px 0}
+.team{flex:1;min-width:0;text-align:center;border-radius:18px;padding:16px 10px;border:3px solid transparent;font-weight:800;transition:transform .15s}
+.team.t0{background:linear-gradient(160deg,#0c3b63,#0a2a4a)}
+.team.t1{background:linear-gradient(160deg,#5b2148,#3a1530)}
+.team.lead{border-color:#facc15;box-shadow:0 0 26px #facc1566}
+.team b{display:block;font-size:48px;line-height:1.1;color:#fff}
+.team small{display:block;margin-top:6px;color:#cbd5e1;font-size:13px}
+
+.press-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:18px 0}
+.press-btn{
+  width:min(78vw,420px);height:min(78vw,420px);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#22d3ee,#0891b2 55%,#0e5a6e);
+  color:#022;font-size:clamp(26px,9vw,56px);font-weight:900;
+  box-shadow:0 14px 0 #0a4a5a,0 20px 40px #0008;
+  transition:transform .06s, box-shadow .06s;
+  display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;
+}
+.press-btn:active,.press-btn.hit{transform:translateY(10px);box-shadow:0 4px 0 #0a4a5a,0 8px 18px #0008}
+.press-btn:disabled{filter:grayscale(.7);opacity:.6}
+.my-score{text-align:center;font-size:22px;font-weight:800;margin-top:14px}
+.my-score b{color:#facc15;font-size:34px}
+.my-score .pending{font-size:13px;color:#94a3b8;margin-top:4px;display:block}
+
+body.big .team b{font-size:16vh;line-height:1}
+body.big .team{padding:4vh 2vh;font-size:5vh;border-radius:30px}
+body.big .team small{font-size:3vh}
+body.big .status{font-size:4.5vh;margin:2vh 0}
+body.big h1{font-size:4vh;margin:0 0 1vh}
+.big-timer{text-align:center;font-size:clamp(40px,14vw,120px);font-weight:900;color:#facc15;margin:8px 0}
+.big-timer.warn{color:#f87171;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+body.big .big-timer{font-size:18vh}
+body.big .press-wrap,body.big .my-score{display:none!important}
+body.big footer{display:none}
+body.big .row{margin:4px 0}
+
+.bar{display:flex;height:26px;border-radius:13px;overflow:hidden;background:#0b182c;margin:10px auto;max-width:900px;border:1px solid #2b4a6f}
+.bar .b0{background:linear-gradient(90deg,#0ea5e9,#38bdf8);transition:width .18s}
+.bar .b1{background:linear-gradient(90deg,#f472b6,#ec4899);transition:width .18s}
+body.big .bar{height:6vh;border-radius:3vh;margin:3vh auto}
+
+.hist{max-height:300px;overflow:auto;border-radius:10px}
+.hist-item{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#ffffff10;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-size:14px}
+.hist-item .hinfo{flex:1;min-width:0;overflow-wrap:anywhere}
+.hist-item .htime{color:#94a3b8;font-size:11px;direction:ltr}
+.hist-item button{padding:6px 10px;font-size:12px;flex:none}
+.hist-empty{color:#64748b;font-size:13px;text-align:center;padding:8px}
+.stat{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.stat div{background:#ffffff10;border-radius:10px;padding:8px 14px;font-size:13px}
+.stat b{color:#7dd3fc}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0b182c;border:1px solid #2b4a6f;border-radius:12px;padding:10px 18px;font-weight:700;z-index:99;animation:fadein .3s}
+@keyframes fadein{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;animation:fall 3.5s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.player{font-size:13px;color:#facc15;margin-top:4px;word-break:break-word}
+
+.countdown{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(5,13,28,.85);z-index:50;font-size:clamp(80px,30vw,260px);
+  font-weight:900;color:#facc15;text-shadow:0 0 40px #facc15aa;
+  pointer-events:none;animation:cdpulse .8s ease-out;
+}
+@keyframes cdpulse{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ تحدي الضغطات</h1>
+<div class="room hidden" id="roomName"></div>
+
+<section id="home" class="hidden">
+  <p class="status">اسم الغرفة وباسورد الأدمن</p>
+  <label for="roomInput">اسم الغرفة</label><input id="roomInput" maxlength="20">
+  <label for="adminPass">باسورد الأدمن (8 أحرف أو أكثر)</label><input type="password" id="adminPass">
+  <div class="row"><button id="peekBtn">👁 إظهار</button><button class="primary" id="openBtn">حفظ ودخول</button><button id="cancelRoom">رجوع</button></div>
+  <p class="status">نفس الباسورد يفتح نفس الغرفة من أي جهاز. احفظه عندك.</p>
+</section>
+
+<section id="join" class="hidden">
+  <p class="status" id="joinMsg"></p>
+  <label for="playerName">اسم اللاعب</label><input id="playerName" maxlength="20" placeholder="اكتب اسمك" autocomplete="off">
+  <div class="teams"><button class="team t0" data-team="0" style="padding:22px 8px;font-size:22px">⏳ جاري التحميل</button><button class="team t1" data-team="1" style="padding:22px 8px;font-size:22px">⏳ جاري التحميل</button></div>
+  <label for="pass">باسورد فريقك</label><input id="pass" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div class="row"><button class="primary" id="joinBtn">دخول</button></div>
+  <div class="row"><button data-team="2">📺 هذا الجهاز شاشة عرض</button></div>
+</section>
+
+<section id="stage" class="hidden">
+  <div class="row"><button id="soundBtn" class="hidden">🔊 تفعيل الصوت وملء الشاشة</button></div>
+  <img class="qr hidden" id="stageQr" alt="باركود الغرفة">
+  <div class="teams" id="teams"></div>
+  <div class="bar" id="bar"><div class="b0" id="bar0"></div><div class="b1" id="bar1"></div></div>
+  <div class="big-timer" id="timer"></div>
+  <div class="status" id="status">جاري الاتصال...</div>
+  <div class="press-wrap" id="pressWrap">
+    <button class="press-btn" id="pressBtn">اضغط!</button>
+    <div class="my-score">ضغطاتك: <b id="myPresses">0</b><span class="pending hidden" id="pendingNote"></span></div>
+  </div>
+</section>
+
+<section id="admin" class="hidden">
+  <div class="status" id="net"></div>
+  <div class="stat" id="adminStats"></div>
+  <h2>أسماء الفريقين</h2>
+  <div class="teams" id="adminTeams"></div>
+  <h2>التحكم بشاشة العرض</h2>
+  <div class="row"><button data-view="game">🎮 المباراة</button><button data-view="board">📊 النقاط</button><button data-view="qr">🔳 الباركود</button></div>
+  <h2>باركود الغرفة</h2>
+  <img class="qr" id="adminQr" alt="باركود الغرفة">
+  <div class="row"><button id="saveQr">تحميل الباركود للطباعة</button><button class="primary" id="openScreen">فتح شاشة العرض</button></div>
+  <h2>الباسوردات</h2>
+  <div id="passList"></div>
+  <h2>المباراة</h2>
+  <div class="status" id="adminStatus"></div>
+  <div class="big-timer" id="adminTimer" style="font-size:48px;margin:6px 0"></div>
+  <div class="row">
+    <button class="primary" id="startBtn">▶ ابدأ الجولة</button>
+    <button id="stopBtn" disabled>⏹ إيقاف مبكر</button>
+    <button class="danger" id="resetBtn">↺ تصفير النقاط</button>
+  </div>
+  <h2>سجل الحركات <small style="color:#94a3b8;font-weight:400">(يمكنك حذف أي حركة)</small></h2>
+  <div class="hist" id="histList"></div>
+  <div class="row"><button class="danger" id="clearHist">🗑 حذف كل السجل</button></div>
+  <h2>الإعدادات</h2>
+  <label for="seconds">مدة الجولة</label>
+  <select id="seconds">
+    <option value="10">10 ثوانٍ</option>
+    <option value="15">15 ثانية</option>
+    <option value="20" selected>20 ثانية</option>
+    <option value="30">30 ثانية</option>
+    <option value="45">45 ثانية</option>
+    <option value="60">60 ثانية</option>
+  </select>
+  <div class="row">
+    <button class="danger" id="roomBtn">🔑 باسوردات جديدة</button>
+    <button id="outBtn">⚙️ اسم الغرفة وباسورد الأدمن</button>
+  </div>
+</section>
+
+<footer>العاب الحاتمي - أبناء وأحفاد سليمان الحاتمي</footer>
+</main>
+
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const PREFIX = 'hatmi-press-', ROOM = 'pressRoom', GAME = 'press';
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const readS = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } };
+const writeS = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v % 32]).join('');
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const show = id => ['home','join','stage','admin'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))]
+  .map(v => v.toString(16).padStart(2, '0')).join('');
+
+let game, peer, timeout;
+let conns = [[], []];
+let screens = [], peeks = [];
+let admin = null, fails = [];
+const shown = new Set();
+
+const saveAdmin = () => { write('admin_' + GAME, admin); writeS('admin_' + GAME, admin); };
+const roomKey = () => ROOM + '_' + admin.code;
+const roomUrl = (code, name) => `${location.origin}${location.pathname}?room=${code}&n=${encodeURIComponent(name)}`;
+function qrData(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createDataURL(8, 32); }
+function title(name) { $('roomName').textContent = 'غرفة ' + name; $('roomName').classList.toggle('hidden', !name); }
+
+async function makeAdmin(name, pass) {
+  return { name, pass, code: (await sha('room:' + GAME + ':' + pass)).slice(0, 20) };
+}
+function newPasswords() {
+  const set = new Set();
+  while (set.size < 3) set.add(String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000));
+  return [...set];
+}
+function freshPassword(i) { let p; do p = newPasswords()[0]; while (game.pw.includes(p)); game.pw[i] = p; }
+
+function newMatch(old) {
+  return {
+    code: admin.code,
+    pw: old ? old.pw : newPasswords(),
+    names: old ? old.names : read('pressNames') || ['الفريق 1', 'الفريق 2'],
+    seconds: old ? old.seconds : 20,
+    view: old && old.view || 'game',
+    phase: 'lobby',
+    scores: [0, 0],
+    step: old ? old.step + 1 : 0,
+    deadline: 0,
+    countdownEnd: 0,
+    msg: 'بانتظار بدء الجولة',
+    players: [[], []],
+    history: [],
+    round: 0
+  };
+}
+function addHist(team, text) {
+  if (!game.history) game.history = [];
+  game.history.unshift({ id: rand(8), t: Date.now(), team, text });
+  if (game.history.length > 250) game.history.length = 250;
+}
+
+function startAdmin() {
+  title(admin.name);
+  $('adminQr').src = qrData(roomUrl(admin.code, admin.name));
+  game = read(roomKey()) || newMatch();
+  if (read(roomKey())) write('pressNames', game.names);
+  if (!game.players) game.players = [[], []];
+  if (!game.history) game.history = [];
+  show('admin'); $('seconds').value = game.seconds;
+  arm(); drawAdmin(); openRoom();
+}
+
+function openRoom() {
+  $('net').textContent = 'جاري فتح الغرفة...';
+  const p = peer = new Peer(PREFIX + game.code);
+  p.on('open', () => $('net').textContent = 'الغرفة جاهزة ✅ لا تقفل هذي الصفحة');
+  p.on('disconnected', () => setTimeout(() => { if (!p.destroyed) p.reconnect(); }, 2000));
+  p.on('connection', c => {
+    c.on('data', m => receive(c, m));
+    c.on('close', () => drop(c));
+  });
+  p.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      $('net').textContent = 'الغرفة مفتوحة في صفحة أدمن ثانية، نحاول...';
+      p.destroy(); setTimeout(openRoom, 3000);
+    } else $('net').textContent = 'مشكلة في الاتصال، تأكد من الإنترنت';
+  });
+}
+
+function teamOf(c) {
+  for (let t = 0; t < 2; t++) if (conns[t].includes(c)) return t;
+  return -1;
+}
+
+function drop(c) {
+  peeks = peeks.filter(x => x !== c);
+  const t = teamOf(c);
+  if (t >= 0) {
+    conns[t] = conns[t].filter(x => x !== c);
+    if (c.player) {
+      game.players[t] = game.players[t].filter(n => n !== c.player);
+      addHist(t, `🔌 خروج ${c.player} من ${game.names[t]}`);
+    }
+  }
+  screens = screens.filter(x => x !== c);
+  update();
+}
+
+function kick(c, type) {
+  if (!c) return;
+  if (c.open) c.send({ type });
+  setTimeout(() => c.close(), 300);
+  drop(c);
+}
+
+function receive(c, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'hello') {
+    if (peeks.length < 50) peeks.push(c);
+    return c.send({ type: 'names', names: game.names });
+  }
+  if (m.type === 'join') {
+    if (teamOf(c) >= 0 || screens.includes(c)) return;
+    fails = fails.filter(t => Date.now() - t < 60000);
+    if (fails.length >= 15) return kick(c, 'wait');
+    const slot = [0, 1, 2].includes(m.team) ? m.team : -1;
+    if (slot < 0 || game.pw[slot] !== String(m.pass)) {
+      fails.push(Date.now());
+      return kick(c, 'denied');
+    }
+    if (slot === 2) {
+      screens.push(c);
+      c.send({ type: 'welcome', role: 'screen' });
+      drawAdmin();
+      return c.send(publicState());
+    }
+    const pname = String(m.player || '').trim().slice(0, 20) || 'لاعب';
+    conns[slot] = conns[slot].filter(x => x.cid !== m.cid);
+    c.cid = m.cid;
+    c.player = pname;
+    c.teamSlot = slot;
+    conns[slot].push(c);
+    if (!game.players[slot].includes(pname)) game.players[slot].push(pname);
+    c.send({ type: 'welcome', role: 'team', team: slot, player: pname });
+    addHist(slot, `👤 دخل ${pname} إلى ${game.names[slot]}`);
+    return update();
+  }
+  const team = teamOf(c);
+  if (team < 0) return;
+  if (m.type === 'batch') {
+    if (game.phase !== 'running' || Date.now() > game.deadline) return;
+    const n = Math.max(0, Math.min(50000, Number(m.count) || 0));
+    if (n <= 0) return;
+    game.scores[team] += n;
+    addHist(team, `📦 ${c.player || game.names[team]} أرسل ${n} ضغطة`);
+    broadcast();
+    return;
+  }
+  if (m.type === 'press') {
+    if (game.phase !== 'running' || Date.now() > game.deadline) return;
+    if (Date.now() < (c.wait || 0)) return;
+    c.wait = Date.now() + 30;
+    game.scores[team]++;
+    broadcast();
+    return;
+  }
+}
+
+function broadcast() {
+  const s = publicState();
+  [...conns[0], ...conns[1], ...screens].forEach(c => { if (c && c.open) c.send(s); });
+}
+
+setInterval(() => [...conns[0], ...conns[1], ...screens].forEach(c => { if (c && c.open) c.send({ type: 'ping' }); }), 3000);
+addEventListener('pagehide', () => { if (peer) peer.destroy(); });
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+// 2) نمنع شاشة الجهاز من النوم أثناء اللعب
+async function keepAwake() { try { if (document.visibilityState === 'visible') await navigator.wakeLock?.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', keepAwake);
+addEventListener('click', keepAwake, { once: true });
+keepAwake();
+
+function arm() {
+  clearTimeout(timeout);
+  if (game.phase === 'countdown' && game.countdownEnd) {
+    timeout = setTimeout(() => { beginRunning(); }, Math.max(0, game.countdownEnd - Date.now()));
+  } else if (game.phase === 'running' && game.deadline) {
+    timeout = setTimeout(() => { finish(); }, Math.max(0, game.deadline - Date.now()));
+  }
+}
+function startRound() {
+  if (game.phase === 'running' || game.phase === 'countdown') return;
+  game.phase = 'countdown';
+  game.round++;
+  game.countdownEnd = Date.now() + 3000;
+  game.deadline = 0;
+  game.msg = '⏳ استعدوا...';
+  addHist(null, `⏳ عد تنازلي للجولة ${game.round}`);
+  arm();
+  update();
+}
+function beginRunning() {
+  game.phase = 'running';
+  game.countdownEnd = 0;
+  game.deadline = Date.now() + game.seconds * 1000;
+  game.msg = '⚡ اضغطوا بأقصى سرعة!';
+  addHist(null, `🚀 بدأت الجولة ${game.round} (${game.seconds} ثانية)`);
+  arm();
+  update();
+}
+function finish() {
+  if (game.phase !== 'running') return;
+  game.phase = 'done';
+  game.deadline = 0;
+  clearTimeout(timeout);
+  const [a, b] = game.scores;
+  game.msg = a === b ? '🤝 تعادل!' : `🎉 الفائز: ${game.names[a > b ? 0 : 1]} (${Math.max(a, b)} ضغطة)`;
+  addHist(null, `🏁 انتهت الجولة: ${game.msg}`);
+  update();
+}
+function resetScores() {
+  game.scores = [0, 0];
+  game.phase = 'lobby';
+  game.deadline = 0;
+  game.countdownEnd = 0;
+  game.msg = 'بانتظار بدء الجولة';
+  clearTimeout(timeout);
+  addHist(null, '↺ تم تصفير النقاط');
+  update();
+}
+
+function publicState() {
+  return {
+    type: 'state',
+    view: game.view,
+    names: game.names,
+    scores: game.scores,
+    phase: game.phase,
+    step: game.step,
+    round: game.round,
+    left: game.deadline ? Math.max(0, game.deadline - Date.now()) : 0,
+    countdownLeft: game.countdownEnd ? Math.max(0, game.countdownEnd - Date.now()) : 0,
+    msg: game.msg,
+    players: game.players
+  };
+}
+
+function update() {
+  write(roomKey(), game);
+  drawAdmin();
+  broadcast();
+  peeks.forEach(c => { if (c.open) c.send({ type: 'names', names: game.names }); });
+}
+
+function drawAdmin() {
+  if (!$('adminTeams').contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') {
+    $('adminTeams').replaceChildren(...[0, 1].map(i => {
+      const d = el('div', '', 'team t' + i + (game.scores[i] > game.scores[1 - i] ? ' lead' : ''));
+      const name = el('input', ''); name.value = game.names[i]; name.maxLength = 20;
+      name.style.background = 'transparent'; name.style.border = '0'; name.style.color = '#fff';
+      name.style.fontSize = '20px'; name.style.fontWeight = '800'; name.style.textAlign = 'center';
+      name.onchange = () => {
+        game.names[i] = name.value.trim() || 'الفريق ' + (i + 1);
+        write('pressNames', game.names); name.blur(); update();
+      };
+      d.append(name, el('b', game.scores[i]));
+      d.append(el('small', `اللاعبون (${conns[i].length}): ${game.players[i].length ? game.players[i].join('، ') : '—'}`));
+      const row = el('div', '', 'row');
+      [['−', -1], ['+', 1]].forEach(([label, v]) => {
+        const b = el('button', label);
+        b.onclick = () => {
+          game.scores[i] = Math.max(0, game.scores[i] + v);
+          addHist(null, `✏️ الأدمن عدّل نقاط ${game.names[i]} إلى ${game.scores[i]}`);
+          update();
+        };
+        row.append(b);
+      });
+      d.append(row);
+      return d;
+    }));
+  }
+  $('adminStats').replaceChildren(
+    el('div', `🔄 الجولات: ${game.round}`),
+    el('div', `⏱ المدة: ${game.seconds}ث`),
+    el('div', `👥 اللاعبون: ${conns[0].length + conns[1].length}`)
+  );
+  $('passList').replaceChildren(...[0, 1, 2].map(i => {
+    const d = el('div', '', 'passrow');
+    const b = el('button', shown.has(i) ? '🙈 إخفاء' : '👁 إظهار');
+    b.onclick = () => { shown.has(i) ? shown.delete(i) : shown.add(i); drawAdmin(); };
+    d.append(
+      el('span', i === 2 ? 'شاشة العرض' : game.names[i]),
+      el('span', shown.has(i) ? game.pw[i] : '••••', 'pw'),
+      b
+    );
+    return d;
+  }));
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === (game.view || 'game')));
+  $('adminStatus').textContent = game.msg;
+  drawTimer('adminTimer');
+  $('startBtn').disabled = game.phase === 'running' || game.phase === 'countdown';
+  $('stopBtn').disabled = game.phase !== 'running' && game.phase !== 'countdown';
+  $('startBtn').textContent = game.phase === 'done' ? '▶ جولة جديدة' : '▶ ابدأ الجولة';
+  drawHist();
+}
+
+function drawTimer(id) {
+  const e = $(id);
+  if (!e) return;
+  if (game.phase === 'countdown' && game.countdownEnd) {
+    const sec = Math.max(0, Math.ceil((game.countdownEnd - Date.now()) / 1000));
+    e.textContent = '⏳ ' + sec;
+    e.classList.remove('warn');
+    return;
+  }
+  if (game.phase !== 'running' || !game.deadline) { e.textContent = ''; e.classList.remove('warn'); return; }
+  const sec = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
+  e.textContent = '⏱ ' + sec;
+  e.classList.toggle('warn', sec <= 5);
+}
+
+function drawHist() {
+  const list = game.history || [];
+  if (!list.length) {
+    $('histList').replaceChildren(el('div', 'لا توجد حركات بعد', 'hist-empty'));
+    return;
+  }
+  $('histList').replaceChildren(...list.map(h => {
+    const d = el('div', '', 'hist-item');
+    const info = el('div', '', 'hinfo');
+    const teamLabel = (h.team === 0 || h.team === 1) ? `[${game.names[h.team]}] ` : '';
+    info.append(el('div', teamLabel + h.text));
+    info.append(el('div', new Date(h.t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), 'htime'));
+    const del = el('button', '🗑', 'danger');
+    del.onclick = () => {
+      game.history = (game.history || []).filter(x => x.id !== h.id);
+      update();
+    };
+    d.append(info, del);
+    return d;
+  }));
+}
+
+let audio;
+function beep(freqs) {
+  if (!audio) return;
+  freqs.forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; g.gain.value = .12;
+    o.connect(g); g.connect(audio.destination);
+    o.start(audio.currentTime + i * .12);
+    o.stop(audio.currentTime + i * .12 + .11);
+  });
+}
+function confetti() {
+  for (let i = 0; i < 140; i++) {
+    const c = el('i', '', 'confetti');
+    c.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${Math.random() * 360},90%,60%);animation-delay:${Math.random() * 2}s`;
+    document.body.append(c);
+    setTimeout(() => c.remove(), 6000);
+  }
+}
+
+let peeker = null;
+function stopPeek() { if (peeker) { const p = peeker; peeker = null; p.destroy(); } }
+function peek(room) {
+  stopPeek();
+  const p = peeker = new Peer();
+  const again = () => setTimeout(() => { if (peeker === p) peek(room); }, 4000);
+  p.on('error', again);
+  p.on('open', () => {
+    const c = p.connect(PREFIX + room);
+    c.on('open', () => c.send({ type: 'hello' }));
+    c.on('data', m => {
+      if (m.type === 'names') [0, 1].forEach(i => {
+        const b = document.querySelector(`[data-team="${i}"]`);
+        if (b) b.textContent = m.names[i];
+      });
+    });
+    c.on('close', again);
+  });
+}
+
+let conn = null, role = null;
+let myPresses = 0, pendingPresses = 0;
+let lastPhase = '', lastRound = 0, lastCountdownSec = -1;
+
+function connect(room, me) {
+  const p = new Peer();
+  let stopped = false, retrying = false, last = 0, watch, heartbeat, flushTimer;
+  const close = () => { stopped = true; clearInterval(watch); clearInterval(heartbeat); clearInterval(flushTimer); p.destroy(); };
+  const back = text => { close(); me.forget(); show('join'); $('joinMsg').textContent = text; peek(room); };
+  const retry = text => {
+    if (stopped || retrying) return;
+    retrying = true; clearInterval(watch); clearInterval(heartbeat); clearInterval(flushTimer);
+    $('status').textContent = text + ' نحاول مرة ثانية...';
+    setTimeout(() => { p.destroy(); connect(room, me); }, 3000);
+  };
+  const wait = setTimeout(() => { if (!conn || !conn.open) retry('ما قدرنا نتصل.'); }, 15000);
+  p.on('error', () => retry('الغرفة غير متاحة، تأكد إن الأدمن فاتحها.'));
+
+  const flush = () => {
+    if (!conn || !conn.open) return;
+    if (pendingPresses <= 0) return;
+    const n = pendingPresses;
+    pendingPresses = 0;
+    conn.send({ type: 'batch', count: n });
+  };
+  flushTimer = setInterval(flush, 250);
+
+  p.on('open', () => {
+    conn = p.connect(PREFIX + room);
+    conn.on('open', () => {
+      clearTimeout(wait);
+      last = Date.now();
+      retrying = false;
+      watch = setInterval(() => { if (Date.now() - last > 12000) retry('انقطع الاتصال.'); }, 3000);
+      heartbeat = setInterval(() => { if (conn && conn.open) conn.send({ type: 'ping' }); }, 5000);
+      conn.send({ type: 'join', team: me.team, pass: me.pass, cid: me.cid, player: me.player || '' });
+      flush();
+    });
+    conn.on('data', s => {
+      last = Date.now();
+      if (s.type === 'ping') return;
+      if (s.type === 'denied') return back('الباسورد غلط أو تغير.');
+      if (s.type === 'wait') return back('محاولات كثيرة، انتظر دقيقة.');
+      if (s.type === 'welcome') {
+        role = { role: s.role, team: s.team, player: s.player };
+        me.remember();
+        if (s.role === 'screen') {
+          document.body.classList.add('big');
+          $('soundBtn').classList.remove('hidden');
+          $('stageQr').src = qrData(roomUrl(room, me.roomName));
+          $('pressWrap').classList.add('hidden');
+        } else {
+          $('pressBtn').disabled = true;
+        }
+        return;
+      }
+      if (!role) return;
+      if (s.type === 'state') drawStage(s);
+    });
+    conn.on('close', () => { retry('انقطع الاتصال.'); });
+  });
+}
+
+function drawStage(s) {
+  const isTeam = role.role === 'team';
+  const displayScores = [
+    s.scores[0] + (role.team === 0 ? pendingPresses : 0),
+    s.scores[1] + (role.team === 1 ? pendingPresses : 0)
+  ];
+  $('teams').replaceChildren(...[0, 1].map(i => {
+    const d = el('div', s.names[i] + (isTeam && i === role.team ? ' (أنتم)' : ''),
+      'team t' + i + (displayScores[i] > displayScores[1 - i] ? ' lead' : ''));
+    d.append(el('b', displayScores[i]));
+    d.append(el('small', `👥 ${s.players[i].length ? s.players[i].join('، ') : '—'}`));
+    return d;
+  }));
+  const total = displayScores[0] + displayScores[1] || 1;
+  $('bar0').style.width = (displayScores[0] / total * 100) + '%';
+  $('bar1').style.width = (displayScores[1] / total * 100) + '%';
+  $('status').textContent = s.msg;
+  const view = role.role === 'screen' ? s.view || 'game' : 'game';
+  $('stage').classList.toggle('v-board', view === 'board');
+  $('stage').classList.toggle('v-qr', view === 'qr');
+  $('stageQr').classList.toggle('hidden', !(role.role === 'screen' && (view === 'qr' || (view === 'game' && s.phase === 'lobby'))));
+  if (isTeam) {
+    const canPress = s.phase === 'running';
+    $('pressBtn').disabled = !canPress;
+    $('pressWrap').classList.toggle('hidden', !isTeam);
+    if (lastRound && s.round !== lastRound) {
+      myPresses = 0; pendingPresses = 0;
+    }
+    if (s.round !== lastRound) lastRound = s.round;
+    $('myPresses').textContent = myPresses;
+    const note = $('pendingNote');
+    if (pendingPresses > 0) {
+      note.textContent = `⏳ ${pendingPresses} بانتظار الإرسال`;
+      note.classList.remove('hidden');
+    } else {
+      note.classList.add('hidden');
+    }
+  }
+  if (s.phase === 'countdown' && s.countdownLeft > 0) {
+    const sec = Math.ceil(s.countdownLeft / 1000);
+    if (sec !== lastCountdownSec) {
+      lastCountdownSec = sec;
+      showCountdown(sec);
+      if (!isTeam) beep([440]);
+    }
+  } else {
+    lastCountdownSec = -1;
+  }
+  if (!isTeam) {
+    if (s.phase !== lastPhase) {
+      if (s.phase === 'done') { confetti(); beep([523, 659, 784, 1047]); }
+      else if (s.phase === 'running') beep([659, 988]);
+      lastPhase = s.phase;
+    }
+  }
+}
+
+function showCountdown(sec) {
+  document.querySelectorAll('.countdown').forEach(x => x.remove());
+  if (sec <= 0) return;
+  const d = el('div', String(sec), 'countdown');
+  document.body.append(d);
+  setTimeout(() => d.remove(), 900);
+}
+
+$('pressBtn').addEventListener('click', () => {
+  if ($('pressBtn').disabled) return;
+  if (!role || role.role !== 'team') return;
+  myPresses++;
+  pendingPresses++;
+  $('myPresses').textContent = myPresses;
+  $('pressBtn').classList.add('hit');
+  setTimeout(() => $('pressBtn').classList.remove('hit'), 50);
+  if (navigator.vibrate) navigator.vibrate(8);
+  if (conn && conn.open && pendingPresses > 0 && pendingPresses < 5) {
+    const n = pendingPresses;
+    pendingPresses = 0;
+    conn.send({ type: 'batch', count: n });
+  }
+});
+$('pressBtn').addEventListener('contextmenu', e => e.preventDefault());
+
+$('openBtn').onclick = async () => {
+  const name = $('roomInput').value.trim(), pass = $('adminPass').value.trim();
+  if (!name || pass.length < 8) return alert('اكتب اسم الغرفة، وباسورد 8 أحرف أو أكثر');
+  admin = await makeAdmin(name, pass);
+  saveAdmin(); location.reload();
+};
+$('peekBtn').onclick = () => {
+  const i = $('adminPass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  $('peekBtn').textContent = i.type === 'password' ? '👁 إظهار' : '🙈 إخفاء';
+};
+$('cancelRoom').onclick = () => show('admin');
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { game.view = b.dataset.view; update(); });
+$('startBtn').onclick = startRound;
+$('stopBtn').onclick = () => {
+  if (game.phase === 'countdown') {
+    game.phase = 'lobby'; game.countdownEnd = 0; clearTimeout(timeout);
+    game.msg = 'تم إلغاء البدء'; update();
+  } else finish();
+};
+$('resetBtn').onclick = () => { if (confirm('تصفير النقاط وبدء من جديد؟')) resetScores(); };
+$('clearHist').onclick = () => { if (confirm('حذف كل السجل؟')) { game.history = []; update(); } };
+$('openScreen').onclick = () => window.open(roomUrl(admin.code, admin.name) + '&screen=' + game.pw[2], '_blank');
+$('saveQr').onclick = () => {
+  const img = new Image();
+  img.onload = () => {
+    const cv = el('canvas', ''); cv.width = 800; cv.height = 960;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 800, 960);
+    g.fillStyle = '#000'; g.direction = 'rtl'; g.textAlign = 'center'; g.font = 'bold 60px sans-serif';
+    g.fillText('غرفة ' + admin.name, 400, 100);
+    g.drawImage(img, 50, 150, 700, 700);
+    g.font = '36px sans-serif';
+    g.fillText('امسح الباركود واكتب الباسورد', 400, 915);
+    const a = el('a', ''); a.href = cv.toDataURL(); a.download = 'barcode.png'; a.click();
+  };
+  img.src = $('adminQr').src;
+};
+$('outBtn').onclick = () => {
+  $('roomInput').value = admin.name;
+  $('adminPass').value = admin.pass || '';
+  $('adminPass').type = 'password';
+  $('peekBtn').textContent = '👁 إظهار';
+  show('home');
+};
+$('seconds').onchange = () => { game.seconds = Number($('seconds').value); write(roomKey(), game); drawAdmin(); };
+$('roomBtn').onclick = () => {
+  if (!confirm('تتغير كل الباسوردات وتنفصل الأجهزة. متأكد؟')) return;
+  [...conns[0], ...conns[1], ...screens].forEach(c => kick(c, 'denied'));
+  conns = [[], []];
+  game.pw = newPasswords();
+  addHist(null, '🔑 تم توليد باسوردات جديدة');
+  update();
+};
+$('soundBtn').onclick = () => {
+  audio = new AudioContext();
+  beep([784]);
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  $('soundBtn').classList.add('hidden');
+};
+
+const params = new URLSearchParams(location.search), room = params.get('room');
+if (!room) {
+  (async () => {
+    let session = null;
+    try { session = JSON.parse(sessionStorage.getItem('admin_' + GAME)); } catch (e) {}
+    admin = session || read('admin_' + GAME);
+    if (!admin || !admin.code) admin = await makeAdmin('تحدي الضغطات', rand(10));
+    saveAdmin(); startAdmin();
+  })();
+} else {
+  const roomName = (params.get('n') || '').slice(0, 20), store = 'login_' + GAME + '_' + room;
+  title(roomName);
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(store)); } catch (e) {}
+  const cid = read('deviceId') || rand(12); write('deviceId', cid);
+  let chosen = null;
+  const pick = t => { chosen = t; document.querySelectorAll('[data-team]').forEach(b => b.classList.toggle('on', Number(b.dataset.team) === t)); };
+  const enter = (team, pass, player) => {
+    stopPeek(); show('stage'); $('status').textContent = 'جاري الاتصال...';
+    connect(room, {
+      team, pass, cid, roomName, player: player || '',
+      remember: () => { try { sessionStorage.setItem(store, JSON.stringify({ team, pass, player })); } catch (e) {} },
+      forget: () => { try { sessionStorage.removeItem(store); } catch (e) {} }
+    });
+  };
+  const screenPass = params.get('screen');
+  if (screenPass) {
+    enter(2, screenPass);
+  } else if (saved) {
+    enter(saved.team, saved.pass, saved.player);
+  } else {
+    show('join'); $('joinMsg').textContent = 'اختر فريقك، ثم اكتب اسمك والباسورد';
+    document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => pick(Number(b.dataset.team)));
+    $('joinBtn').onclick = () => {
+      const p = $('pass').value.trim();
+      const player = $('playerName').value.trim();
+      if (chosen === null) return alert('اختر فريقك أول');
+      if (chosen !== 2 && !player) return alert('اكتب اسمك');
+      if (p) { $('pass').value = ''; enter(chosen, p, player); }
+    };
+    peek(room);
+  }
+}
+
+setInterval(() => {
+  if (!game) return;
+  if (game.phase === 'countdown') {
+    drawTimer('adminTimer');
+    if (game.countdownEnd && Date.now() >= game.countdownEnd) beginRunning();
+  } else if (game.phase === 'running') {
+    drawTimer('adminTimer');
+    if (game.deadline && Date.now() >= game.deadline) finish();
+  }
+}, 250);
+</script>
+</body>
+</html>
